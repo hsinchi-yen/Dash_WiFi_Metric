@@ -28,6 +28,7 @@ Phase 5A (settings, work-order status, one-line AI notes):
 
 | Command | What it does |
 |---|---|
+| `python3 tests/unit_log_parser.py` | The iperf throughput parsing (`log_parser.py`, no database): warm-up skipped, and a sample above 10000 Mbits/sec (iperf's wrapped 64-bit counter after "Connection reset by peer") dropped — production 2026-12-22, one unit in 5101-261001045 pushed the Trend page's 2.4G average to 451966856. |
 | `python3 tests/unit_wo_rules.py` | The status rules (`services/wo_rules.py`, no database): states, lights, every check, note hash, rule sentences, the number check on AI sentences. |
 | `python3 tests/acceptance_phase5a.py [BASE]` | Settings API (read, 401 / 403, eleven invalid inputs, change → status / thresholds / hourly targets follow, restore, audit), the statuses of all 77 work orders on the production copy, and every stored AI note against the number rule. Restores the settings it changes. |
 | `python3 tests/e2e_phase5a.py [BASE] [OUT_DIR]` | Browser: language default (browser language, `?lang=`), Work Orders status / note / column switch, Settings sign-in / denied / form / invalid input / save and restore. |

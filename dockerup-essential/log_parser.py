@@ -88,6 +88,9 @@ class BandSection:
 
 # ─── Core log parser ──────────────────────────────────────────────────────────
 WARMUP_SKIP_SECONDS = 15  # skip first N seconds of iperf (connection ramp-up)
+# No module on this line comes near 10 Gbit/s. iperf prints a wrapped 64-bit counter after "Connection reset by peer"
+# (e.g. "17592186044416 MBytes  147573952589676 Mbits/sec", 2^64 bytes); such a sample is a glitch, not a reading.
+MAX_PLAUSIBLE_MBPS = 10000.0
 
 def parse_log(content: str) -> dict:
     """
@@ -157,8 +160,11 @@ def parse_log(content: str) -> dict:
             interval_m = re.search(r"\[\s*SUM\]\s+([\d.]+)-([\d.]+)\s+sec", line)
             if interval_m:
                 t_start = float(interval_m.group(1))
-                if t_start >= WARMUP_SKIP_SECONDS:
-                    data[current_band].throughputs.append(float(tp_m.group(1)))
+                mbps = float(tp_m.group(1))
+                if mbps > MAX_PLAUSIBLE_MBPS:
+                    logger.warning(f"{current_band}: implausible iperf sample dropped ({mbps:g} Mbits/sec): {line.strip()}")
+                elif t_start >= WARMUP_SKIP_SECONDS:
+                    data[current_band].throughputs.append(mbps)
             else:
                 # summary line (0.00-120.xx) — use separately, skip from per-second
                 pass
